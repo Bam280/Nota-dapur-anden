@@ -25,7 +25,6 @@ Selain aplikasi warung (mobile, di `/`), ada **panel admin** terpisah yang
 dioptimalkan untuk browser desktop:
 
 > **Buka `http://localhost:4000/admin`** dan masuk dengan akun admin
-> (`admin@dapoeranden.id` / `admin123` dari data contoh).
 
 Di panel admin, pemilik platform dapat:
 - **Ringkasan** — total penjualan & nota seluruh warung, tren 7 hari, warung
@@ -39,11 +38,6 @@ Di panel admin, pemilik platform dapat:
 
 Akses dijaga di server: semua endpoint `/admin/*` butuh akun dengan flag admin
 (non-admin mendapat `403`). Untuk mengangkat akun yang sudah ada menjadi admin:
-
-```bash
-cd ~/web-dapur-anden/backend
-npm run make-admin -- email@anda.id          # jadikan admin
-npm run make-admin -- email@anda.id --revoke  # cabut admin
 ```
 
 > Pemilik warung biasa **tidak** melihat tombol/menu admin di aplikasi mobile —
@@ -67,18 +61,7 @@ Saat pertama dijalankan ia mengunduh biner PostgreSQL (butuh internet sekali),
 membuat data di `backend/.localpg` (permanen — nota Anda tetap aman antar
 restart), dan memuat data contoh:
 
-| Akun | Login | Akses |
-| --- | --- | --- |
-| Admin platform | `admin@dapoeranden.id` / `admin123` | Panel admin di **`/admin`** |
-| Warung demo | `budi@dapoeranden.id` / `rahasia123` | Aplikasi warung di `/` |
-| Warung demo 2 | `senja@dapoeranden.id` / `rahasia123` | Aplikasi warung di `/` |
-
 Hentikan dengan `Ctrl+C`. Jalankan lagi kapan saja dengan `npm run local`.
-
-> Ganti port: `LOCAL_PG_PORT=5544 PORT=8080 npm run local`.
-> Untuk produksi sungguhan, set `JWT_SECRET` ke string acak terlebih dahulu:
-> `JWT_SECRET=$(openssl rand -hex 32) npm run local`.
-
 ---
 
 ## Opsi B — Docker Compose (untuk deploy lebih permanen)
@@ -332,11 +315,6 @@ sendiri saat startup.
 > `DATABASE_URL` via Unix socket `/cloudsql/<conn-name>`.
 
 ---
-
-## Akses dari HP di jaringan yang sama
-Cari IP mesin Anda (`ip addr` / `hostname -I`), lalu buka
-`http://<IP-mesin>:4000` dari HP. Karena memakai Web Share API & PWA,
-sebaiknya lewat HTTPS untuk fitur penuh (lihat catatan produksi).
 
 ## Pasang sebagai aplikasi (PWA)
 Di Chrome Android / desktop: menu → **Install app / Tambah ke layar utama**.
