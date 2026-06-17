@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1" />
+<title>Dapoer Anden — Aplikasi Nota Digital</title>
+<meta name="theme-color" content="#14693A" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Dapoer Anden" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="assets/logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800&family=Spline+Sans+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    /* Brand — warm culinary gradient pulled from the Dapoer Anden logo */
+    --green:        #1F8A4C;
+    --green-deep:   #14693A;
+    --green-soft:   #E7F4EC;
+    --orange:       #EE7A2B;
+    --orange-deep:  #D65F18;
+    --orange-soft:  #FDEEE1;
+    --yellow:       #F6B61E;
+    --yellow-soft:  #FEF4D9;
+
+    --ink:          #2A1A10;   /* dark roasted-brown text */
+    --ink-2:        #5C4636;
+    --muted:        #978472;
+    --line:         #EFE4D7;
+    --line-2:       #E7D8C7;
+
+    --bg:           #FBF4EA;   /* warm cream canvas */
+    --bg-2:         #F4E9D9;
+    --surface:      #FFFFFF;
+    --surface-2:    #FFFBF5;
+
+    --grad-green:   linear-gradient(150deg, #28A35C 0%, #178A4A 52%, #0F6E3A 100%);
+    --grad-warm:    linear-gradient(135deg, #F6B61E 0%, #EE7A2B 58%, #E2611A 100%);
+    --grad-fresh:   linear-gradient(140deg, #2EA75C 0%, #7FB23B 55%, #F6B61E 120%);
+
+    --shadow-sm:    0 1px 2px rgba(74,46,20,0.06), 0 2px 8px rgba(74,46,20,0.05);
+    --shadow-md:    0 6px 18px rgba(74,46,20,0.10), 0 2px 6px rgba(74,46,20,0.06);
+    --shadow-lg:    0 18px 40px rgba(74,46,20,0.16);
+    --r-lg: 26px; --r-md: 18px; --r-sm: 12px;
+
+    --ui: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --mono: 'Spline Sans Mono', ui-monospace, monospace;
+
+    /* Safe-area insets — defaults tuned for the on-screen iPhone PREVIEW frame
+       (clears the drawn dynamic island + home indicator). Overridden in
+       full-screen PWA mode below to honor the real device's notch/cutout. */
+    --safe-top: 50px;
+    --safe-bottom: 26px;
+  }
+
+  /* Full-screen / installed-PWA mode: app fills the real device viewport and
+     respects the OS safe areas on any Android or iPhone. */
+  .fullscreen {
+    --safe-top: max(env(safe-area-inset-top), 16px);
+    --safe-bottom: max(env(safe-area-inset-bottom), 12px);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: var(--ui);
+    background:
+      radial-gradient(1100px 720px at 18% -8%, #FCEBD4 0%, rgba(252,235,212,0) 60%),
+      radial-gradient(1000px 700px at 108% 8%, #E9F3E4 0%, rgba(233,243,228,0) 55%),
+      #F2E7D7;
+    background-color: #F2E7D7;
+    color: var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Stage scales the fixed device to fit any viewport */
+  #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #device-fit { transform-origin: center center; }
+
+  /* ── Scroll container inside the phone ───────────────── */
+  .da-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+  .da-scroll::-webkit-scrollbar { display: none; width: 0; }
+
+  /* ── Screen scaffold ─────────────────────────────────── */
+  .scr { height: 100%; display: flex; flex-direction: column; position: relative; background: var(--bg); }
+  .scr-body { flex: 1; overflow-y: auto; overflow-x: hidden; }
+
+  /* ── Buttons ─────────────────────────────────────────── */
+  .btn { font-family: var(--ui); font-weight: 700; font-size: 16px; border: none; cursor: pointer;
+    border-radius: 14px; padding: 15px 18px; display: inline-flex; align-items: center; justify-content: center;
+    gap: 9px; transition: transform .12s ease, box-shadow .2s ease, filter .2s ease; letter-spacing: -0.01em; }
+  .btn:active { transform: scale(0.975); }
+  .btn-green { background: var(--grad-green); color: #fff; box-shadow: 0 8px 18px rgba(20,105,58,0.30); }
+  .btn-green:active { box-shadow: 0 4px 10px rgba(20,105,58,0.28); }
+  .btn-warm { background: var(--grad-warm); color: #fff; box-shadow: 0 8px 18px rgba(214,95,24,0.28); }
+  .btn-outline { background: var(--surface); color: var(--ink); border: 1.5px solid var(--line-2); box-shadow: var(--shadow-sm); }
+  .btn-ghost { background: transparent; color: var(--green-deep); padding: 10px 12px; }
+  .btn-block { width: 100%; }
+  .btn-sm { padding: 11px 14px; font-size: 14px; border-radius: 12px; }
+
+  /* ── Cards & surfaces ────────────────────────────────── */
+  .card { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow-md); border: 1px solid rgba(239,228,215,0.7); }
+  .soft-line { border: 1px solid var(--line); }
+
+  /* ── Form fields ─────────────────────────────────────── */
+  .label { font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 7px; display: block; letter-spacing: -0.01em; }
+  .input { width: 100%; font-family: var(--ui); font-size: 16px; font-weight: 500; color: var(--ink);
+    background: var(--surface); border: 1.5px solid var(--line-2); border-radius: 14px; padding: 14px 15px;
+    outline: none; transition: border-color .18s ease, box-shadow .18s ease; }
+  .input::placeholder { color: #BCAB99; font-weight: 500; }
+  .input:focus { border-color: var(--green); box-shadow: 0 0 0 4px rgba(31,138,76,0.12); }
+  .input-mono { font-family: var(--mono); }
+
+  /* ── Segmented control ───────────────────────────────── */
+  .seg { display: flex; gap: 4px; padding: 4px; background: var(--bg-2); border-radius: 13px; }
+  .seg button { flex: 1; border: none; background: transparent; font-family: var(--ui); font-weight: 600;
+    font-size: 13.5px; color: var(--ink-2); padding: 9px 6px; border-radius: 10px; cursor: pointer; transition: all .18s ease; }
+  .seg button.on { background: var(--surface); color: var(--green-deep); box-shadow: var(--shadow-sm); }
+
+  /* ── Bottom nav ──────────────────────────────────────── */
+  .navbar { position: relative; display: flex; align-items: flex-end; justify-content: space-around;
+    background: rgba(255,251,245,0.92); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border-top: 1px solid var(--line); padding: 9px 10px var(--safe-bottom); }
+  .navitem { background: none; border: none; cursor: pointer; display: flex; flex-direction: column; align-items: center;
+    gap: 4px; flex: 1; padding: 4px 0; color: var(--muted); transition: color .15s ease; font-family: var(--ui); }
+  .navitem.on { color: var(--green-deep); }
+  .navitem span { font-size: 10.5px; font-weight: 700; letter-spacing: 0.01em; }
+  .fab { width: 60px; height: 60px; border-radius: 20px; background: var(--grad-warm); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; color: #fff; margin-top: -34px;
+    box-shadow: 0 10px 22px rgba(214,95,24,0.42), 0 0 0 5px rgba(251,244,234,0.95); transition: transform .14s ease; }
+  .fab:active { transform: scale(0.93); }
+
+  /* ── Receipt paper ───────────────────────────────────── */
+  .paper { background: var(--surface-2); border-radius: 16px 16px 4px 4px; position: relative;
+    box-shadow: var(--shadow-md); padding: 26px 22px 14px; }
+  .paper-zig { height: 12px; background:
+      linear-gradient(135deg, var(--surface-2) 6px, transparent 0) 0 6px / 12px 12px repeat-x,
+      linear-gradient(-135deg, var(--surface-2) 6px, transparent 0) 0 6px / 12px 12px repeat-x; }
+  .dashed { border: none; border-top: 1.5px dashed var(--line-2); margin: 0; }
+
+  /* ── Misc ────────────────────────────────────────────── */
+  .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700;
+    padding: 4px 9px; border-radius: 999px; letter-spacing: 0.01em; }
+  .avatar-ring { background: #fff; border-radius: 16px; box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: center; }
+  .tap { cursor: pointer; transition: transform .12s ease; }
+  .tap:active { transform: scale(0.98); }
+  .num { font-variant-numeric: tabular-nums; }
+  .fade-up { animation: fadeUp .42s cubic-bezier(.22,.61,.36,1) both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes daSpin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .fade-up { animation: none; } }
+
+  .sheet-backdrop { position: absolute; inset: 0; background: rgba(42,26,16,0.42); backdrop-filter: blur(2px);
+    z-index: 80; display: flex; align-items: flex-end; animation: bdIn .25s ease both; }
+  @keyframes bdIn { from { opacity: 0; } to { opacity: 1; } }
+  .sheet { width: 100%; background: var(--surface); border-radius: 28px 28px 0 0; padding: 10px 18px calc(18px + env(safe-area-inset-bottom));
+    box-shadow: 0 -10px 40px rgba(42,26,16,0.2); animation: sheetUp .32s cubic-bezier(.22,.61,.36,1) both; }
+  @keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }
+  .grab { width: 40px; height: 5px; border-radius: 999px; background: var(--line-2); margin: 4px auto 14px; }
+</style>
+</head>
+<body>
+  <div id="stage"><div id="device-fit"><div id="root"></div></div></div>
+
+  <template id="__bundler_thumbnail">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <rect width="100" height="100" rx="22" fill="#EE7A2B"/>
+      <rect x="34" y="22" width="32" height="56" rx="4" fill="#FFFBF5"/>
+      <rect x="40" y="32" width="20" height="3" rx="1.5" fill="#1F8A4C"/>
+      <rect x="40" y="40" width="20" height="2.4" rx="1.2" fill="#C9B9A6"/>
+      <rect x="40" y="47" width="20" height="2.4" rx="1.2" fill="#C9B9A6"/>
+      <rect x="40" y="54" width="13" height="2.4" rx="1.2" fill="#C9B9A6"/>
+      <rect x="40" y="66" width="20" height="4" rx="2" fill="#EE7A2B"/>
+    </svg>
+  </template>
+
+  <!-- Vendored locally so the app works without a CDN / offline -->
+  <script src="vendor/react.production.min.js"></script>
+  <script src="vendor/react-dom.production.min.js"></script>
+  <script src="vendor/babel.min.js"></script>
+
+  <!-- Plain script: defines window.API before the Babel-compiled screens run -->
+  <script src="api.jsx"></script>
+
+  <script type="text/babel" src="ios-frame.jsx"></script>
+  <script type="text/babel" src="lib.jsx"></script>
+  <script type="text/babel" src="screens-a.jsx"></script>
+  <script type="text/babel" src="screens-b.jsx"></script>
+  <script type="text/babel" src="app.jsx"></script>
+
+  <!-- Register the service worker for offline app-shell caching -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch((e) => console.warn('SW registration failed', e));
+      });
+    }
+  </script>
+</body>
+</html>

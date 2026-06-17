@@ -1,0 +1,15 @@
+# Caddy reverse proxy for Dapoer Anden — automatic HTTPS (Let's Encrypt).
+# DOMAIN and ACME_EMAIL are injected from the container environment
+# (see docker-compose.prod.yml / .env.production). No manual cert handling.
+
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+	# Forward everything to the app container on the internal compose network.
+	# Caddy adds X-Forwarded-Proto=https; the app already trusts the proxy,
+	# so generated URLs (logoUrl, reset links) come out as https://.
+	reverse_proxy app:4000
+}

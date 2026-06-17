@@ -1,0 +1,16 @@
+{
+  "name": "Dapoer Anden — Nota Digital",
+  "short_name": "Dapoer Anden",
+  "description": "Buat, simpan, dan bagikan nota digital untuk warung & UMKM kuliner.",
+  "start_url": "./DapurAnden.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF4EA",
+  "theme_color": "#14693A",
+  "lang": "id",
+  "icons": [
+    { "src": "assets/logo.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

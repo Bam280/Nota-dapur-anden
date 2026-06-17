@@ -1,0 +1,44 @@
+# Full local go-live stack: PostgreSQL + the Dapur Anden app (API + PWA).
+#   1. cp .env.example .env   (set JWT_SECRET)
+#   2. docker compose up -d --build
+#   3. open http://localhost:4000
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: dapur-anden-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dapur}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dapur}
+      POSTGRES_DB: ${POSTGRES_DB:-dapur_anden}
+    volumes:
+      - dapur_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dapur} -d ${POSTGRES_DB:-dapur_anden}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: dapur-anden-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgres://${POSTGRES_USER:-dapur}:${POSTGRES_PASSWORD:-dapur}@db:5432/${POSTGRES_DB:-dapur_anden}
+      JWT_SECRET: ${JWT_SECRET:-please-change-me-before-production}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+      APP_URL: ${APP_URL:-http://localhost:4000}
+    ports:
+      - "${APP_PORT:-4000}:4000"
+    volumes:
+      - dapur_uploads:/app/data/uploads
+
+volumes:
+  dapur_pgdata:
+  dapur_uploads:

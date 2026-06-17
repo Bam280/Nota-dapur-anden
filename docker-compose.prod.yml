@@ -1,0 +1,70 @@
+# Production stack for a VPS: PostgreSQL + app (internal only) + Caddy (HTTPS).
+# Caddy is the ONLY thing exposed to the internet (ports 80/443); the app is
+# reachable only through it on the internal network.
+#
+#   1. cp .env.production.example .env.production   # then edit DOMAIN + secrets
+#   2. point a DNS A record:  <DOMAIN> -> this VPS's public IP
+#   3. open ports 80 & 443 (ufw + your cloud firewall) — see DEPLOYMENT.md
+#   4. docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+#
+# NOTE: stop the dev stack first (`docker compose down`) — it reuses the same
+# container names and DB volume.
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: dapur-anden-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dapur}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.production}
+      POSTGRES_DB: ${POSTGRES_DB:-dapur_anden}
+    volumes:
+      - dapur_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dapur} -d ${POSTGRES_DB:-dapur_anden}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: dapur-anden-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgres://${POSTGRES_USER:-dapur}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-dapur_anden}
+      JWT_SECRET: ${JWT_SECRET:?set a random JWT_SECRET in .env.production}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      CORS_ORIGIN: ${APP_URL:?set APP_URL in .env.production}
+      APP_URL: ${APP_URL}
+    volumes:
+      - dapur_uploads:/app/data/uploads
+    # Intentionally NO `ports:` — the app is private, only Caddy can reach it.
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: dapur-anden-caddy
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env.production}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"   # HTTP/3 (QUIC)
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data        # certificates live here — keep this volume!
+      - caddy_config:/config
+
+volumes:
+  dapur_pgdata:
+  dapur_uploads:
+  caddy_data:
+  caddy_config:
