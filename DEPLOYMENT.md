@@ -127,28 +127,8 @@ yang memegang port 80/443; container `app` cukup internal (tidak diekspos ke
 internet). File sudah disediakan: `Caddyfile`, `docker-compose.prod.yml`,
 `.env.production.example`.
 
-### 1. Arahkan DNS (di Cloudflare)
-Di dashboard Cloudflare → **DNS → Records**, buat **A record** ke **IP publik VPS**:
 
-| Type | Name | IPv4 address | Proxy status |
-| --- | --- | --- | --- |
-| A | `@` (apex `and-than.my.id`) | `IP.PUBLIK.VPS` | **DNS only (awan abu-abu)** |
-
-> **PENTING — pakai "DNS only" (awan abu-abu) dulu**, bukan "Proxied" (awan
-> oranye). Dengan DNS-only, Caddy bisa mengambil sertifikat Let's Encrypt
-> langsung lewat port 80, dan setup ini bekerja apa adanya. Mengaktifkan proxy
-> oranye butuh langkah tambahan (lihat *Opsional: aktifkan proxy Cloudflare* di
-> bawah) — dan kalau SSL/TLS mode-nya "Flexible" akan terjadi **redirect loop**
-> (`ERR_TOO_MANY_REDIRECTS`).
-
-Tunggu propagasi, lalu pastikan sudah benar:
-```bash
-dig +short and-than.my.id        # harus mengembalikan IP VPS Anda (bukan IP Cloudflare)
-```
-> Subdomain juga bisa: ganti `DOMAIN`/`APP_URL` di `.env.production` ke mis.
-> `nota.and-than.my.id` dan buat A record `nota`.
-
-### 2. Buka port (firewall)
+### 1. Buka port (firewall)
 **a. Firewall di dalam VPS (ufw):**
 ```bash
 sudo ufw allow OpenSSH        # JANGAN sampai terkunci dari SSH
@@ -163,7 +143,7 @@ punya firewall/Security Group **terpisah** di luar VPS. Buka **80** & **443**
 di sana juga. **Jangan** buka port 4000 ke publik — di stack production port itu
 memang tidak diekspos (hanya Caddy yang publik).
 
-### 3. Siapkan env & jalankan stack production
+### 2. Siapkan env & jalankan stack production
 ```bash
 cd ~/web-dapur-anden
 docker compose down                       # hentikan stack dev dulu (nama container & volume sama)
@@ -179,7 +159,7 @@ nano .env.production
 docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
 ```
 
-### 4. Verifikasi
+### 3. Verifikasi
 ```bash
 docker compose -f docker-compose.prod.yml --env-file .env.production ps
 docker compose -f docker-compose.prod.yml --env-file .env.production logs -f caddy   # tunggu "certificate obtained"
@@ -188,7 +168,7 @@ curl -I https://nota.contoh.id/health     # HTTP/2 200
 Buka **https://nota.contoh.id** (aplikasi warung) dan **https://nota.contoh.id/admin**
 (panel admin) di browser. Sertifikat HTTPS terbit otomatis dalam beberapa detik.
 
-### 5. Buat akun admin asli (sekali)
+### 4. Buat akun admin asli (sekali)
 Daftar akun lewat UI, lalu angkat jadi admin:
 ```bash
 docker compose -f docker-compose.prod.yml --env-file .env.production exec app \
